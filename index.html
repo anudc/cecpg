@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>GlitrAI - Mini Content Engine</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; }
+    input, textarea { width: 100%; margin-bottom: 10px; padding: 8px; }
+    button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+    .job-card { border: 1px solid #ccc; padding: 10px; margin-top: 15px; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Mini Content Engine</h2>
+  <input id="name" placeholder="Product Name (e.g. Wooden Bowl)" />
+  <textarea id="desc" placeholder="Product Description"></textarea>
+  <button onclick="createJob()">Generate Creative</button>
+
+  <h3>Job Output</h3>
+  <div id="output">No active job</div>
+
+  <script>
+    async function createJob() {
+      const name = document.getElementById('name').value;
+      const desc = document.getElementById('desc').value;
+      
+      const res = await fetch('/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_name: name, product_description: desc })
+      });
+      const data = await res.json();
+      pollJob(data.job_id);
+    }
+
+    function pollJob(jobId) {
+      const interval = setInterval(async () => {
+        const res = await fetch(`/jobs/${jobId}`);
+        const data = await res.json();
+        
+        document.getElementById('output').innerHTML = `
+          <div class="job-card">
+            <p><strong>Job ID:</strong> ${data.job_id}</p>
+            <p><strong>Status:</strong> ${data.status}</p>
+            <p><strong>Generated Prompt:</strong> ${data.prompt || 'Generating...'}</p>
+            ${data.result_url ? `<img src="${data.result_url}" width="100%" />` : ''}
+          </div>
+        `;
+
+        if (data.status === 'completed') clearInterval(interval);
+      }, 1500);
+    }
+  </script>
+</body>
+</html>

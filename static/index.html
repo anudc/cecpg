@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>GlitrAI - Mini Content Engine</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f5f7fa;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .job-card {
+      background: white;
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-top: 15px;
+      border-radius: 8px;
+    }
+
+    .error {
+      color: #b00020;
+      margin-top: 15px;
+      padding: 10px;
+      background: #ffe6e6;
+      border-radius: 5px;
+    }
+
+    .success {
+      color: #146c2e;
+    }
+
+    img {
+      display: block;
+      margin-top: 15px;
+      max-width: 100%;
+      border-radius: 8px;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <h2>GlitrAI Mini Content Engine</h2>
+
+  <input
+    id="name"
+    type="text"
+    placeholder="Product Name (e.g. Wooden Bowl)"
+  >
+
+  <textarea
+    id="desc"
+    placeholder="Product Description"
+  ></textarea>
+
+  <button
+    id="generateButton"
+    onclick="createJob()"
+  >
+    Generate Creative
+  </button>
+
+  <h3>Job Output</h3>
+
+  <div id="output">
+    No active job
+  </div>
+
+
+  <script>
+
+    async function createJob() {
+
+      const name =
+        document.getElementById("name").value.trim();
+
+      const desc =
+        document.getElementById("desc").value.trim();
+
+      const output =
+        document.getElementById("output");
+
+      const button =
+        document.getElementById("generateButton");
+
+
+      // Validate product name
+      if (!name) {
+
+        output.innerHTML = `
+          <div class="error">
+            Please enter a product name.
+          </div>
+        `;
+
+        return;
+      }
+
+
+      button.disabled = true;
+      button.textContent = "Creating Job...";
+
+
+      try {
+
+        const res = await fetch("/generate", {
+
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+
+            product_name: name,
+
+            description: desc
+
+          })
+
+        });
+
+
+        const data = await res.json();
+
+
+        if (!res.ok) {
+
+          throw new Error(
+            data.detail || "Failed to create job."
+          );
+
+        }
+
+
+        output.innerHTML = `
+          <div class="job-card">
+
+            <p>
+              <strong>Job ID:</strong>
+              ${data.job_id}
+            </p>
+
+            <p>
+              <strong>Status:</strong>
+              ${data.status}
+            </p>
+
+            <p>
+              Processing...
+            </p>
+
+          </div>
+        `;
+
+
+        // Start polling
+        pollJob(data.job_id);
+
+
+      } catch (error) {
+
+        output.innerHTML = `
+          <div class="error">
+            Error: ${error.message}
+          </div>
+        `;
+
+        button.disabled = false;
+        button.textContent = "Generate Creative";
+
+      }
+
+    }
+
+
+    function pollJob(jobId) {
+
+      const interval =
+        setInterval(async () => {
+
+          try {
+
+            const res =
+              await fetch(`/jobs/${jobId}`);
+
+
+            const data =
+              await res.json();
+
+
+            if (!res.ok) {
+
+              throw new Error(
+                data.detail || "Unable to get job status."
+              );
+
+            }
+
+
+            document.getElementById(
+              "output"
+            ).innerHTML = `
+
+              <div class="job-card">
+
+                <p>
+                  <strong>Job ID:</strong>
+                  ${data.job_id}
+                </p>
+
+                <p>
+                  <strong>Status:</strong>
+                  <span class="${
+                    data.status === "completed"
+                      ? "success"
+                      : ""
+                  }">
+                    ${data.status}
+                  </span>
+                </p>
+
+                <p>
+                  <strong>Generated Prompt:</strong>
+                  ${
+                    data.prompt ||
+                    "Generating..."
+                  }
+                </p>
+
+                ${
+                  data.result_url
+                    ? `
+                      <img
+                        src="${data.result_url}"
+                        alt="Generated Result"
+                      >
+                    `
+                    : ""
+                }
+
+              </div>
+
+            `;
+
+
+            if (data.status === "completed") {
+
+              clearInterval(interval);
+
+              const button =
+                document.getElementById(
+                  "generateButton"
+                );
+
+              button.disabled = false;
+              button.textContent =
+                "Generate Creative";
+
+            }
+
+
+          } catch (error) {
+
+            clearInterval(interval);
+
+            document.getElementById(
+              "output"
+            ).innerHTML = `
+
+              <div class="error">
+                Error: ${error.message}
+              </div>
+
+            `;
+
+            const button =
+              document.getElementById(
+                "generateButton"
+              );
+
+            button.disabled = false;
+            button.textContent =
+              "Generate Creative";
+
+          }
+
+        }, 1500);
+
+    }
+
+  </script>
+
+</body>
+
+</html>

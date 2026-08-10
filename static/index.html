@@ -2,355 +2,840 @@
 <html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta charset="UTF-8">
+    <title>CECPG - Mini Content Engine</title>
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-  <title>GlitrAI - Mini Content Engine</title>
+        body {
+            font-family: Inter, Arial, sans-serif;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, #e8eaff 0, transparent 35%),
+                radial-gradient(circle at bottom right, #dff7ff 0, transparent 35%),
+                #f7f8fc;
+            color: #1f2937;
+            padding: 40px 20px;
+        }
 
-  <style>
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
 
-    * {
-      box-sizing: border-box;
-    }
+        /* Header */
 
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 700px;
-      margin: 40px auto;
-      padding: 20px;
-      background: #f5f7fa;
-    }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
 
-    h2 {
-      text-align: center;
-      margin-bottom: 25px;
-    }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
 
-    input,
-    textarea {
-      width: 100%;
-      margin-bottom: 12px;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      font-size: 15px;
-    }
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+        }
 
-    textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
+        .logo h1 {
+            font-size: 28px;
+            color: #111827;
+        }
 
-    button {
-      width: 100%;
-      padding: 12px 20px;
-      background: #007bff;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 16px;
-    }
+        .header p {
+            color: #6b7280;
+            font-size: 15px;
+        }
 
-    button:hover {
-      background: #0056b3;
-    }
+        /* Main Card */
 
-    button:disabled {
-      background: #999;
-      cursor: not-allowed;
-    }
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 30px;
+            box-shadow: 0 15px 45px rgba(15, 23, 42, 0.08);
+        }
 
-    .job-card {
-      background: white;
-      border: 1px solid #ccc;
-      padding: 15px;
-      margin-top: 15px;
-      border-radius: 8px;
-    }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #111827;
+        }
 
-    .error {
-      color: #b00020;
-      margin-top: 15px;
-      padding: 10px;
-      background: #ffe6e6;
-      border-radius: 5px;
-    }
+        /* Form */
 
-    .success {
-      color: #146c2e;
-    }
+        .form-group {
+            margin-bottom: 18px;
+        }
 
-    img {
-      display: block;
-      margin-top: 15px;
-      max-width: 100%;
-      border-radius: 8px;
-    }
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
 
-  </style>
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #fff;
+            color: #111827;
+            outline: none;
+            transition: 0.2s ease;
+        }
 
+        input:focus,
+        textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 6px;
+        }
+
+        /* Button */
+
+        .generate-button {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, #6366f1, #7c3aed);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.22);
+        }
+
+        .generate-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.30);
+        }
+
+        .generate-button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Output */
+
+        .output-section {
+            margin-top: 28px;
+        }
+
+        .empty-state {
+            border: 1px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 35px 20px;
+            text-align: center;
+            color: #9ca3af;
+            background: #fafafa;
+        }
+
+        .empty-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .job-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 20px;
+            background: #fff;
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .job-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .status.pending {
+            background: #fff7ed;
+            color: #c2410c;
+        }
+
+        .status.completed {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .info-row {
+            padding: 11px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            display: block;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #374151;
+            word-break: break-word;
+            line-height: 1.6;
+        }
+
+        /* Loading */
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #6366f1;
+        }
+
+        .spinner {
+            width: 17px;
+            height: 17px;
+            border: 2px solid #ddd6fe;
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Image */
+
+        .result-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: contain;
+            margin-top: 10px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            background: #f8fafc;
+        }
+
+        /* Error */
+
+        .error {
+            padding: 14px;
+            border-radius: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+
+        .footer {
+            text-align: center;
+            margin-top: 22px;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 20px 12px;
+            }
+
+            .main-card {
+                padding: 20px;
+                border-radius: 14px;
+            }
+
+            .logo h1 {
+                font-size: 24px;
+            }
+
+            .job-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-  <h2>GlitrAI Mini Content Engine</h2>
+    <div class="container">
 
-  <input
-    id="name"
-    type="text"
-    placeholder="Product Name (e.g. Wooden Bowl)"
-  >
+        <!-- Header -->
 
-  <textarea
-    id="desc"
-    placeholder="Product Description"
-  ></textarea>
+        <header class="header">
 
-  <button
-    id="generateButton"
-    onclick="createJob()"
-  >
-    Generate Creative
-  </button>
+            <div class="logo">
 
-  <h3>Job Output</h3>
+                <div class="logo-icon">
+                    ✦
+                </div>
 
-  <div id="output">
-    No active job
-  </div>
+                <h1>CECPG</h1>
+
+            </div>
+
+            <p>
+                Mini Content Engine for creative product generation
+            </p>
+
+        </header>
 
 
-  <script>
+        <!-- Main -->
 
-    async function createJob() {
+        <main class="main-card">
 
-      const name =
-        document.getElementById("name").value.trim();
-
-      const desc =
-        document.getElementById("desc").value.trim();
-
-      const output =
-        document.getElementById("output");
-
-      const button =
-        document.getElementById("generateButton");
+            <h2 class="section-title">
+                Create a Creative
+            </h2>
 
 
-      // Validate product name
-      if (!name) {
+            <!-- Product Name -->
 
-        output.innerHTML = `
-          <div class="error">
-            Please enter a product name.
-          </div>
-        `;
+            <div class="form-group">
 
-        return;
-      }
+                <label for="name">
+                    Product Name
+                </label>
 
+                <input
+                    id="name"
+                    type="text"
+                    placeholder="e.g. Wooden Bowl"
+                    autocomplete="off"
+                >
 
-      button.disabled = true;
-      button.textContent = "Creating Job...";
+                <div class="hint">
+                    Enter the name of the product you want to generate content for.
+                </div>
 
-
-      try {
-
-        const res = await fetch("/generate", {
-
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json"
-          },
-
-          body: JSON.stringify({
-
-            product_name: name,
-
-            description: desc
-
-          })
-
-        });
+            </div>
 
 
-        const data = await res.json();
+            <!-- Product Description -->
+
+            <div class="form-group">
+
+                <label for="desc">
+                    Product Description
+                </label>
+
+                <textarea
+                    id="desc"
+                    placeholder="Describe the product, its style, material, features, or target audience..."
+                ></textarea>
+
+            </div>
 
 
-        if (!res.ok) {
+            <!-- Generate Button -->
 
-          throw new Error(
-            data.detail || "Failed to create job."
-          );
+            <button
+                id="generateButton"
+                class="generate-button"
+                onclick="createJob()"
+            >
+                ✨ Generate Creative
+            </button>
+
+
+            <!-- Output -->
+
+            <section class="output-section">
+
+                <h2 class="section-title">
+                    Generation Result
+                </h2>
+
+                <div id="output">
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+                            ✨
+                        </div>
+
+                        <p>
+                            Your generated creative will appear here.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+
+        <!-- Footer -->
+
+        <footer class="footer">
+            CECPG Mini Content Engine
+        </footer>
+
+    </div>
+
+
+    <script>
+
+        async function createJob() {
+
+            const name =
+                document.getElementById("name").value.trim();
+
+            const desc =
+                document.getElementById("desc").value.trim();
+
+            const output =
+                document.getElementById("output");
+
+            const button =
+                document.getElementById("generateButton");
+
+
+            // Validate product name
+
+            if (!name) {
+
+                output.innerHTML = `
+                    <div class="error">
+                        Please enter a product name before generating.
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            // Disable button while creating job
+
+            button.disabled = true;
+            button.innerHTML = "⏳ Creating Job...";
+
+
+            output.innerHTML = `
+                <div class="job-card">
+
+                    <div class="loading">
+
+                        <div class="spinner"></div>
+
+                        <span>
+                            Creating your generation job...
+                        </span>
+
+                    </div>
+
+                </div>
+            `;
+
+
+            try {
+
+                const response = await fetch("/generate", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        product_name: name,
+
+                        description: desc
+
+                    })
+
+                });
+
+
+                const data = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.detail ||
+                        "Unable to create generation job."
+                    );
+
+                }
+
+
+                // Start checking job status
+
+                pollJob(data.job_id);
+
+
+            } catch (error) {
+
+                output.innerHTML = `
+                    <div class="error">
+
+                        <strong>
+                            Something went wrong.
+                        </strong>
+
+                        <br>
+
+                        ${escapeHtml(error.message)}
+
+                    </div>
+                `;
+
+                resetButton();
+
+            }
 
         }
 
 
-        output.innerHTML = `
-          <div class="job-card">
+        function pollJob(jobId) {
 
-            <p>
-              <strong>Job ID:</strong>
-              ${data.job_id}
-            </p>
+            const interval = setInterval(
+                async () => {
 
-            <p>
-              <strong>Status:</strong>
-              ${data.status}
-            </p>
+                    try {
 
-            <p>
-              Processing...
-            </p>
-
-          </div>
-        `;
+                        const response =
+                            await fetch(`/jobs/${jobId}`);
 
 
-        // Start polling
-        pollJob(data.job_id);
+                        const data =
+                            await response.json();
 
 
-      } catch (error) {
+                        if (!response.ok) {
 
-        output.innerHTML = `
-          <div class="error">
-            Error: ${error.message}
-          </div>
-        `;
+                            throw new Error(
+                                data.detail ||
+                                "Unable to retrieve job status."
+                            );
 
-        button.disabled = false;
-        button.textContent = "Generate Creative";
-
-      }
-
-    }
+                        }
 
 
-    function pollJob(jobId) {
-
-      const interval =
-        setInterval(async () => {
-
-          try {
-
-            const res =
-              await fetch(`/jobs/${jobId}`);
+                        displayJob(data);
 
 
-            const data =
-              await res.json();
+                        if (data.status === "completed") {
+
+                            clearInterval(interval);
+
+                            resetButton();
+
+                        }
+
+                    } catch (error) {
+
+                        clearInterval(interval);
+
+                        document.getElementById(
+                            "output"
+                        ).innerHTML = `
+
+                            <div class="error">
+
+                                <strong>
+                                    Unable to check job status.
+                                </strong>
+
+                                <br>
+
+                                ${escapeHtml(
+                                    error.message
+                                )}
+
+                            </div>
+
+                        `;
+
+                        resetButton();
+
+                    }
+
+                },
+
+                1500
+            );
+
+        }
 
 
-            if (!res.ok) {
+        function displayJob(data) {
 
-              throw new Error(
-                data.detail || "Unable to get job status."
-              );
+            const output =
+                document.getElementById("output");
+
+
+            const isCompleted =
+                data.status === "completed";
+
+
+            const statusClass =
+                isCompleted
+                    ? "completed"
+                    : "pending";
+
+
+            const statusIcon =
+                isCompleted
+                    ? "✓"
+                    : "•";
+
+
+            let imageHtml = "";
+
+
+            if (data.result_url) {
+
+                imageHtml = `
+
+                    <div class="info-row">
+
+                        <span class="info-label">
+                            Generated Result
+                        </span>
+
+                        <img
+                            class="result-image"
+                            src="${escapeHtml(
+                                data.result_url
+                            )}"
+                            alt="Generated creative"
+                        >
+
+                    </div>
+
+                `;
 
             }
 
 
-            document.getElementById(
-              "output"
-            ).innerHTML = `
-
-              <div class="job-card">
-
-                <p>
-                  <strong>Job ID:</strong>
-                  ${data.job_id}
-                </p>
-
-                <p>
-                  <strong>Status:</strong>
-                  <span class="${
-                    data.status === "completed"
-                      ? "success"
-                      : ""
-                  }">
-                    ${data.status}
-                  </span>
-                </p>
-
-                <p>
-                  <strong>Generated Prompt:</strong>
-                  ${
-                    data.prompt ||
-                    "Generating..."
-                  }
-                </p>
-
-                ${
-                  data.result_url
+            const promptHtml =
+                data.prompt
                     ? `
-                      <img
-                        src="${data.result_url}"
-                        alt="Generated Result"
-                      >
+
+                        <div class="info-row">
+
+                            <span class="info-label">
+                                Generated Prompt
+                            </span>
+
+                            <div class="info-value">
+                                ${escapeHtml(
+                                    data.prompt
+                                )}
+                            </div>
+
+                        </div>
+
                     `
-                    : ""
-                }
+                    : `
 
-              </div>
+                        <div class="info-row">
+
+                            <span class="info-label">
+                                Generated Prompt
+                            </span>
+
+                            <div class="loading">
+
+                                <div class="spinner"></div>
+
+                                <span>
+                                    Generating...
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+
+            output.innerHTML = `
+
+                <div class="job-card">
+
+                    <div class="job-header">
+
+                        <div class="job-title">
+                            Generation Job
+                        </div>
+
+                        <div
+                            class="status ${statusClass}"
+                        >
+
+                            <span class="status-dot">
+                                ${statusIcon}
+                            </span>
+
+                            ${escapeHtml(
+                                data.status
+                            )}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="info-row">
+
+                        <span class="info-label">
+                            Job ID
+                        </span>
+
+                        <div class="info-value">
+                            ${escapeHtml(
+                                data.job_id
+                            )}
+                        </div>
+
+                    </div>
+
+
+                    ${promptHtml}
+
+
+                    ${imageHtml}
+
+                </div>
 
             `;
 
-
-            if (data.status === "completed") {
-
-              clearInterval(interval);
-
-              const button =
-                document.getElementById(
-                  "generateButton"
-                );
-
-              button.disabled = false;
-              button.textContent =
-                "Generate Creative";
-
-            }
+        }
 
 
-          } catch (error) {
-
-            clearInterval(interval);
-
-            document.getElementById(
-              "output"
-            ).innerHTML = `
-
-              <div class="error">
-                Error: ${error.message}
-              </div>
-
-            `;
+        function resetButton() {
 
             const button =
-              document.getElementById(
-                "generateButton"
-              );
+                document.getElementById(
+                    "generateButton"
+                );
 
             button.disabled = false;
-            button.textContent =
-              "Generate Creative";
 
-          }
+            button.innerHTML =
+                "✨ Generate Creative";
 
-        }, 1500);
+        }
 
-    }
 
-  </script>
+        // Prevent HTML injection when displaying API data
+
+        function escapeHtml(value) {
+
+            if (
+                value === null ||
+                value === undefined
+            ) {
+
+                return "";
+
+            }
+
+
+            return String(value)
+
+                .replace(/&/g, "&amp;")
+
+                .replace(/</g, "&lt;")
+
+                .replace(/>/g, "&gt;")
+
+                .replace(/"/g, "&quot;")
+
+                .replace(/'/g, "&#039;");
+
+        }
+
+    </script>
 
 </body>
 
 </html>
+
